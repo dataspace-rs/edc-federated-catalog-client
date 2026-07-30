@@ -150,12 +150,15 @@ impl FederatedCatalogClient {
     Ok(offers)
   }
 
-  pub async fn get_offer_by_dataset_id(&self, dataset_id: String) -> reqwest::Result<Option<models::FederatedCatalogOffer>> {
+  pub async fn get_offer_by_dataset_id(
+    &self,
+    dataset_id: String,
+  ) -> reqwest::Result<Option<models::FederatedCatalogOffer>> {
     let mut list_offer_body = ListOfferBody::default();
 
     list_offer_body.filter_expression.push(Constraint {
       operand_left: "datasets.id".to_string(),
-      operator: "eq".to_string(),
+      operator: "=".to_string(),
       operand_right: dataset_id,
     });
 
@@ -172,11 +175,13 @@ impl FederatedCatalogClient {
 
     let response = request_builder.json(&list_offer_body).send().await?;
 
-    Ok(response
-      .json::<Vec<models::FederatedCatalogOffer>>()
-      .await?
-      .first()
-      .cloned())
+    Ok(
+      response
+        .json::<Vec<models::FederatedCatalogOffer>>()
+        .await?
+        .first()
+        .cloned(),
+    )
   }
 }
 

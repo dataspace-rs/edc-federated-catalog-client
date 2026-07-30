@@ -149,23 +149,54 @@ impl FederatedCatalogClient {
 
     Ok(offers)
   }
+
+  pub async fn get_offer_by_dataset_id(&self, dataset_id: String) -> reqwest::Result<Option<models::FederatedCatalogOffer>> {
+    let mut list_offer_body = ListOfferBody::default();
+
+    list_offer_body.filter_expression.push(Constraint {
+      operand_left: "datasets.id".to_string(),
+      operator: "eq".to_string(),
+      operand_right: dataset_id,
+    });
+
+    let request_builder = self.client.post(format!(
+      "{}/api/management/{}/catalogs/request",
+      self.endpoint, self.version,
+    ));
+
+    let request_builder = if let Some(bearer_token) = &self.bearer_token {
+      request_builder.header("Authorization", format!("Bearer {bearer_token}"))
+    } else {
+      request_builder
+    };
+
+    let response = request_builder.json(&list_offer_body).send().await?;
+
+    Ok(response
+      .json::<Vec<models::FederatedCatalogOffer>>()
+      .await?
+      .first()
+      .cloned())
+  }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ListOfferBody {
   #[serde(rename = "@context")]
   context: ListOfferContext,
   #[serde(rename = "@type")]
   r#type: String,
+  #[serde(skip_serializing_if = "Vec::is_empty", default)]
+  pub filter_expression: Vec<Constraint>,
 }
 
 impl Default for ListOfferBody {
   fn default() -> Self {
     Self {
-      context: ListOfferContext {
-        vocab: "https://w3id.org/edc/v0.0.1/ns/".to_string(),
-      },
+      context: ListOfferContext::default(),
       r#type: "QuerySpec".to_string(),
+      filter_expression: vec![],
     }
   }
 }
@@ -174,4 +205,20 @@ impl Default for ListOfferBody {
 pub struct ListOfferContext {
   #[serde(rename = "@vocab")]
   vocab: String,
+}
+
+impl Default for ListOfferContext {
+  fn default() -> Self {
+    Self {
+      vocab: "https://w3id.org/edc/v0.0.1/ns/".to_string(),
+    }
+  }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Constraint {
+  operand_left: String,
+  operator: String,
+  operand_right: String,
 }

@@ -10,8 +10,8 @@ pub struct FederatedCatalogOffer {
   #[serde(rename = "@type")]
   pub r#type: String,
   #[serde(rename = "http://www.w3.org/ns/dcat#dataset")]
-  #[serde_as(deserialize_as = "OneOrMany<_, PreferMany>")]
-  pub dataset: Vec<Dataset>,
+  #[serde_as(deserialize_as = "Option<OneOrMany<_, PreferMany>>")]
+  pub dataset: Option<Vec<Dataset>>,
   #[serde(rename = "http://www.w3.org/ns/dcat#service")]
   pub service: Service,
   #[serde(

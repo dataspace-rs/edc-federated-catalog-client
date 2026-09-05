@@ -27,7 +27,16 @@ pub struct Dataset {
   #[serde(alias = "http://xmlns.com/foaf/0.1/thumbnail", default)]
   pub thumbnail: Option<Thumbnail>,
   #[serde(alias = "http://www.w3.org/ns/dcat#keyword", default)]
+  #[serde_as(deserialize_as = "OneOrMany<_, PreferMany>")]
   pub keywords: Vec<String>,
+  #[serde(
+    rename = "type",
+    alias = "dct:type",
+    alias = "http://purl.org/dc/terms/type",
+    default
+  )]
+  #[serde_as(deserialize_as = "OneOrMany<_, PreferMany>")]
+  pub dcterm_types: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -29,6 +29,8 @@ pub struct Dataset {
   #[serde(alias = "http://www.w3.org/ns/dcat#keyword", default)]
   #[serde_as(deserialize_as = "OneOrMany<_, PreferMany>")]
   pub keywords: Vec<String>,
+  #[serde(alias = "http://www.w3.org/ns/dcat#landingPage", default)]
+  pub landing_page: Option<String>,
   #[serde(
     rename = "type",
     alias = "dct:type",

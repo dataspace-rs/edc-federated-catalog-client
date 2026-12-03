@@ -52,5 +52,5 @@ pub struct Creator {
   #[serde(alias = "http://xmlns.com/foaf/0.1/name")]
   pub name: String,
   #[serde(alias = "http://xmlns.com/foaf/0.1/thumbnail")]
-  pub thumbnail: Thumbnail,
+  pub thumbnail: Option<Thumbnail>,
 }
